@@ -1,0 +1,71 @@
+/* The lab's own styles: one readable column, and one line per check with its mark. */
+body {
+  margin: 0;
+  font: 16px/1.5 system-ui, sans-serif;
+  color: #1d1d1f;
+  background: #fafaf8;
+}
+
+.lab {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 2.5rem 1.25rem;
+}
+
+.note {
+  color: #5f5f5f;
+  font-size: 0.9rem;
+}
+
+.lab button {
+  font: inherit;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #1d1d1f;
+  background: #1d1d1f;
+  color: #fff;
+  cursor: pointer;
+}
+
+.checks {
+  list-style: none;
+  padding: 0;
+  margin: 1.5rem 0;
+}
+
+.check {
+  padding: 0.6rem 0;
+  border-bottom: 1px solid #e6e6e2;
+}
+
+.check .mark {
+  display: inline-block;
+  width: 1.75rem;
+  font-weight: 700;
+}
+
+.check .ms {
+  float: right;
+  color: #5f5f5f;
+  font-variant-numeric: tabular-nums;
+}
+
+.check .reason {
+  margin: 0.25rem 0 0 1.75rem;
+  color: #5f5f5f;
+  font-size: 0.9rem;
+}
+
+.check.pass .mark { color: #1a7f37; }
+.check.fail .mark { color: #c62828; }
+.check.error .mark { color: #b26a00; }
+.check.na .mark,
+.check.pending .mark { color: #8a8a8a; }
+
+pre {
+  overflow-x: auto;
+  font-size: 0.8rem;
+  background: #f0f0ec;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+}
