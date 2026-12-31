@@ -15,11 +15,16 @@ test('a well behaved account passes every check, and the record names the accoun
   assert.deepEqual(
     { ...record, checks: record.checks.map(({ id, status }) => [id, status]) },
     {
-      suite: SUITE_VERSION, sdk: SDK_VERSION, host: 'extension', day: '2026-12-13', account: 'Fake', model: 'fake-1',
-      checks: [['streams', 'pass'], ['calls-tool', 'pass'], ['tool-loop', 'pass']],
+      suite: SUITE_VERSION, sdk: SDK_VERSION, host: 'extension', day: '2026-12-13', account: 'Fake', asked: 'fake-1',
+      model: 'fake-1', checks: [['streams', 'pass'], ['calls-tool', 'pass'], ['tool-loop', 'pass']],
     },
   );
   assert.deepEqual(seen, record.checks);
+});
+
+test('the record keeps the model the connection asked for beside the model that answered', async () => {
+  const record = await runSuite({ ...BASE, session: { ...fakeSession(), model: 'openrouter/free' } });
+  assert.deepEqual([record.asked, record.model], ['openrouter/free', 'fake-1']);
 });
 
 test('the record holds no text of the conversation, so it can be shared as it is', async () => {
@@ -28,7 +33,7 @@ test('the record holds no text of the conversation, so it can be shared as it is
   for (const words of ['Kenyan shillings', 'Answers stream', '120 US dollars', 'Summarise']) {
     assert.ok(!shared.includes(words), `the record holds "${words}"`);
   }
-  assert.deepEqual(Object.keys(record).sort(), ['account', 'checks', 'day', 'host', 'model', 'sdk', 'suite']);
+  assert.deepEqual(Object.keys(record).sort(), ['account', 'asked', 'checks', 'day', 'host', 'model', 'sdk', 'suite']);
 });
 
 test('an account that changes between checks is recorded as Auto', async () => {

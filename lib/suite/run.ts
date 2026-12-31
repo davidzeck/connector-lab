@@ -32,8 +32,12 @@ export interface RunRecord {
   host: string;
   // The day of the run, without the time.
   day: string;
-  // The account and the model that answered every check, Auto when they changed between checks.
+  // The account that answered every check, Auto when it changed between checks.
   account: string;
+  // The model the connection asked for, as its session names it, such as openrouter/free. A router answers with a
+  // model of its own choice, so this stays beside the model that answered.
+  asked: string;
+  // The model that answered every check, Auto when it changed between checks.
   model: string;
   checks: CheckResult[];
 }
@@ -90,6 +94,7 @@ export async function runSuite(options: RunOptions): Promise<RunRecord> {
     host: options.host,
     day: options.day,
     account: agreed(results.map(({ account }) => account)),
+    asked: options.session.model,
     model: agreed(results.map(({ model }) => model)),
     checks: results,
   };
