@@ -1,5 +1,7 @@
 # Connector Lab
 
+**Try it: https://connector-lab.vercel.app** (an OpenRouter account with no credit: add `?openrouter=openrouter/free`)
+
 Connector Lab is a web page built on [AI Connect](https://github.com/tensorpass/aiconnect). A visitor connects their
 own AI account, through AI Wallet or signed in on the page, and runs a short suite of checks on it. Each check tests one
 thing a site's AI features rely on: does the answer stream, does the model call a tool with the right arguments, and
