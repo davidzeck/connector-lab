@@ -7,11 +7,14 @@ import { AiConnect, McpToolSource } from '@tensorpass/aiconnect';
 import type { ConnectedState } from '@tensorpass/aiconnect';
 import { AiConnectProvider, ConnectButton, useAiConnect } from '@tensorpass/aiconnect-react';
 import '@tensorpass/aiconnect-react/styles.css';
+import { openRouterModelOf } from '../lib/openRouterModel.ts';
 import { REASONS } from '../lib/suite/reasons.ts';
 import { CHECKS, runSuite } from '../lib/suite/run.ts';
 import type { CheckResult, RunRecord } from '../lib/suite/run.ts';
 
-const client = new AiConnect();
+// The page renders only in the browser (page.tsx), so the address is there to read.
+const openRouterModel = openRouterModelOf(window.location.search);
+const client = new AiConnect(openRouterModel ? { openRouterModel } : {});
 const tools = new McpToolSource('/api/mcp', 'connector-lab');
 
 const MARKS: Record<CheckResult['status'], string> = { pass: '✔', fail: '✖', 'n/a': '–', error: '!' };
