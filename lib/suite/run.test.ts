@@ -65,6 +65,21 @@ test('a check that throws is the lab\'s fault: it is marked and the run goes on'
   ]);
 });
 
+test('each of the 4 chats of a run asks for 2,048 tokens at most, so a small credit can pay for it', async () => {
+  const sent: unknown[] = [];
+  const inner = fakeSession();
+  const session: ProviderSession = {
+    providerId: inner.providerId,
+    model: inner.model,
+    chat: (request) => {
+      sent.push(request.options);
+      return inner.chat(request);
+    },
+  };
+  await runSuite({ ...BASE, session });
+  assert.deepEqual(sent, [{ maxTokens: 2048 }, { maxTokens: 2048 }, { maxTokens: 2048 }, { maxTokens: 2048 }]);
+});
+
 test('the SDK version in the record is the one the lab installs', async () => {
   const manifest = JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8')) as {
     dependencies: Record<string, string>;

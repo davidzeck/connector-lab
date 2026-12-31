@@ -1,8 +1,10 @@
 // Runs the suite on a connected session: each check in turn, each with a recorder of its own, and the record of the
-// run. The record names who answered and holds each verdict, never the conversation, so it can be shared as it is.
-// A check that throws is the lab's own fault: it is marked and the run goes on.
+// run. Every chat asks for a capped answer length (answerCap.ts). The record names who answered and holds each
+// verdict, never the conversation, so it can be shared as it is. A check that throws is the lab's own fault: it is
+// marked and the run goes on.
 
 import type { ProviderSession, ToolSource } from '@tensorpass/aiconnect';
+import { CappedSession } from './answerCap.ts';
 import { callsTool } from './checks/callsTool.ts';
 import { streams } from './checks/streams.ts';
 import { toolLoop } from './checks/toolLoop.ts';
@@ -52,7 +54,7 @@ const CANCELLED: Verdict = { status: 'error', reason: 'cancelled' };
 const CHECK_FAILED: Verdict = { status: 'error', reason: 'check-failed' };
 
 async function runCheck(check: Check, options: RunOptions): Promise<CheckResult> {
-  const session = new RecordingSession(options.session, options.now);
+  const session = new RecordingSession(new CappedSession(options.session), options.now);
   const verdict = await check.run({ session, tools: options.tools, signal: options.signal })
     .catch((): Verdict => CHECK_FAILED);
   const start = session.chats.find((chat) => chat.start)?.start;
