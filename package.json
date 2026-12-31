@@ -17,10 +17,10 @@
     "test": "node --test \"lib/**/*.test.ts\""
   },
   "dependencies": {
-    "@modelcontextprotocol/sdk": "1.32.2",
-    "@tensorpass/aiconnect": "0.1.22",
-    "@tensorpass/aiconnect-react": "0.1.22",
-    "next": "16.5.1",
+    "@modelcontextprotocol/sdk": "1.32.3",
+    "@tensorpass/aiconnect": "0.1.30",
+    "@tensorpass/aiconnect-react": "0.1.30",
+    "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
