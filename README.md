@@ -40,20 +40,22 @@ and for the model's longest answer when none is set, so without a cap a small cr
 
 ## First runs
 
-| Day | Connection | Asked for | Answered by | Streams | Calls a tool | Tool loop |
-| --- | --- | --- | --- | --- | --- | --- |
-| 31 Dec 2026 | AI Wallet (Chrome extension), ChatGPT | `gpt-6-luna` | `gpt-6-luna` | ✔ 2.4 s to first piece | ✔ 1.4 s | ✔ 3.9 s |
-| 31 Dec 2026 | OpenRouter, signed in on the page | `openrouter/free` | `lfm-3-1.7b:free`, `nemotron-3.5-super-vl:free`, `intellect-4:free` | ✔ 7.6 s to first piece | ✔ 2.2 s | ✔ 7.6 s |
+| Day | Connection | Asked for | Answered by | Streams | Calls a tool | Told-to tool | Tool loop | Strict JSON |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 31 Dec 2026 | AI Wallet (Chrome extension), ChatGPT | `gpt-6-luna` | `gpt-6-luna` | ✔ 2.7 s to first piece | ✔ 1.6 s | ✔ 3.2 s | ✔ 3.5 s | ✔ 1.5 s |
+| 31 Dec 2026 | OpenRouter, signed in on the page | `openrouter/free` | `particle-1:free`, `nemotron-3.5-lightning:free`, `intellect-4:free`, `nemotron-3.5-super-vl:free` | ✔ 2.4 s to first piece | ✔ 3.6 s | ✔ 1.5 s | ✔ 9.7 s | ✔ 3.5 s |
 
-Both runs used suite 2 and AI Connect 0.1.30, on the live page, before suite 3 added the tool choice and JSON checks.
+Both runs used suite 3 and AI Connect 0.1.30, on the live page.
 
 What the runs showed along the way:
 
 - An OpenRouter account with no credit is refused on every question with the SDK's default model, `openrouter/auto`.
   OpenRouter's free models answer it: open the lab with `?openrouter=openrouter/free`, or with any model id, such as
   `?openrouter=z-ai/glm-5.3:free`.
-- `openrouter/free` picks a model for each question: the run above went to three different models, and an earlier run
-  that day to two others. To test one model, name it in the address.
+- `openrouter/free` picks a model for each question: the run above went to four models over five questions. To test
+  one model, name it in the address.
+- AI Connect asks OpenRouter for a named tool and a strict JSON answer without asking it to route only to models that
+  support them. In the run above, each model the free router picked honoured both.
 - ChatGPT connects through AI Wallet only once "Enable device code sign-in" is on in ChatGPT's Security settings
   ([tensorpass/aiconnect#660](https://github.com/tensorpass/aiconnect/issues/660)).
 
@@ -85,7 +87,7 @@ The OpenRouter run above, as the page gave it:
 
 ```json
 {
-  "suite": 2,
+  "suite": 3,
   "sdk": "0.1.30",
   "host": "openrouter",
   "day": "2026-12-31",
@@ -93,11 +95,15 @@ The OpenRouter run above, as the page gave it:
   "asked": "openrouter/free",
   "model": "Auto",
   "checks": [
-    { "id": "streams", "status": "pass", "ms": 7628, "account": "OpenRouter", "model": "liquid/lfm-3-1.7b:free" },
-    { "id": "calls-tool", "status": "pass", "ms": 2214, "account": "OpenRouter",
-      "model": "nvidia/nemotron-3.5-super-vl:free" },
-    { "id": "tool-loop", "status": "pass", "ms": 7615, "account": "OpenRouter",
-      "model": "prime-intellect/intellect-4:free" }
+    { "id": "streams", "status": "pass", "ms": 2394, "account": "OpenRouter", "model": "particle-ai/particle-1:free" },
+    { "id": "calls-tool", "status": "pass", "ms": 3575, "account": "OpenRouter",
+      "model": "nvidia/nemotron-3.5-lightning:free" },
+    { "id": "tool-choice", "status": "pass", "ms": 1479, "account": "OpenRouter",
+      "model": "prime-intellect/intellect-4:free" },
+    { "id": "tool-loop", "status": "pass", "ms": 9723, "account": "OpenRouter",
+      "model": "nvidia/nemotron-3.5-lightning:free" },
+    { "id": "json-answer", "status": "pass", "ms": 3474, "account": "OpenRouter",
+      "model": "nvidia/nemotron-3.5-super-vl:free" }
   ]
 }
 ```
