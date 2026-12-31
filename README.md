@@ -4,8 +4,9 @@
 
 Connector Lab is a web page built on [AI Connect](https://github.com/tensorpass/aiconnect). A visitor connects their
 own AI account, through AI Wallet or signed in on the page, and runs a short suite of checks on it. Each check tests one
-thing a site's AI features rely on: does the answer stream, does the model call a tool with the right arguments, and
-does it answer from the tool's result.
+thing a site's AI features rely on: does the answer stream, does the model call a tool with the right arguments, does
+it call the tool the request names, does it answer from the tool's result, and does it answer in the JSON the request
+asks for.
 
 Every check is graded by a fixed rule, never by another model. The tool checks know their right answer in advance,
 because the lab's own MCP server returns fixed data: its currency tool always converts at 129 shillings to the dollar,
@@ -19,13 +20,15 @@ tools to the model needs to know whether, on a given account and model, the tool
 back, and the answer streams. The lab measures that on real accounts, and the record of a run holds verdicts and
 timings only, so it can be shared.
 
-## The checks (suite 2)
+## The checks (suite 3)
 
 | Check | What the lab asks | Passes when |
 | --- | --- | --- |
 | Streams the answer | A summary of a fixed paragraph in a few sentences | The text arrives in 2 pieces or more. The time to the first piece is kept. |
 | Calls a tool | "How much is 120 US dollars in Kenyan shillings?", with `convert_currency` offered | One call with `amount: 120` as a number, `from: 'USD'` and `to: 'KES'` |
+| Calls the tool it is told to | The same question, with the converter and an order lookup offered, and `toolChoice` naming the order lookup | Every call is to the order lookup, which the question alone never leads to |
 | Finishes a tool loop | The same question, through AI Connect's `runConversation` and the lab's MCP server | The final answer states 15,480 (separators are ignored) |
+| Answers in strict JSON | "One US dollar buys 129 Kenyan shillings…", with `responseFormat` giving a schema and `strict: true`; the question never says JSON | The answer is bare JSON with exactly `code: 'USD'` and `kesPerUnit: 129`. Prose, a Markdown code block, another field and another value each fail with their own reason. |
 
 A check reads `✔` when it passes and `✖` when the account answered wrongly, with the reason. When the account or its
 provider refuses the request, for example for lack of credit, the check reads `!` with AI Connect's failure code: the
@@ -42,7 +45,7 @@ and for the model's longest answer when none is set, so without a cap a small cr
 | 31 Dec 2026 | AI Wallet (Chrome extension), ChatGPT | `gpt-6-luna` | `gpt-6-luna` | ✔ 2.4 s to first piece | ✔ 1.4 s | ✔ 3.9 s |
 | 31 Dec 2026 | OpenRouter, signed in on the page | `openrouter/free` | `lfm-3-1.7b:free`, `nemotron-3.5-super-vl:free`, `intellect-4:free` | ✔ 7.6 s to first piece | ✔ 2.2 s | ✔ 7.6 s |
 
-Both runs used suite 2 and AI Connect 0.1.30, on the live page.
+Both runs used suite 2 and AI Connect 0.1.30, on the live page, before suite 3 added the tool choice and JSON checks.
 
 What the runs showed along the way:
 
@@ -136,8 +139,8 @@ npm test
 4. Add it to `CHECKS` in [lib/suite/run.ts](lib/suite/run.ts) and raise `SUITE_VERSION`, so records of different
    suites are not compared.
 
-Checks planned next: a tool the model is told to use, one call at a time, a strict JSON answer, an image a tool returns,
-Stop, the answer length limit, and prompt injection planted in a tool's result.
+Checks planned next: one call at a time, an image a tool returns, Stop, the answer length limit, and prompt injection
+planted in a tool's result.
 
 ## Licence and credits
 

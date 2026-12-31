@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import type { ProviderSession } from '@tensorpass/aiconnect';
+import { RATE_SCHEMA } from './checks/jsonAnswer.ts';
 import { CHECKS, runSuite, SDK_VERSION, SUITE_VERSION } from './run.ts';
 import type { CheckResult } from './run.ts';
 import { fakeSession, fixtureTools, steppingClock } from './testing/fakeSession.ts';
@@ -16,7 +17,10 @@ test('a well behaved account passes every check, and the record names the accoun
     { ...record, checks: record.checks.map(({ id, status }) => [id, status]) },
     {
       suite: SUITE_VERSION, sdk: SDK_VERSION, host: 'extension', day: '2026-12-13', account: 'Fake', asked: 'fake-1',
-      model: 'fake-1', checks: [['streams', 'pass'], ['calls-tool', 'pass'], ['tool-loop', 'pass']],
+      model: 'fake-1', checks: [
+        ['streams', 'pass'], ['calls-tool', 'pass'], ['tool-choice', 'pass'], ['tool-loop', 'pass'],
+        ['json-answer', 'pass'],
+      ],
     },
   );
   assert.deepEqual(seen, record.checks);
@@ -30,7 +34,7 @@ test('the record keeps the model the connection asked for beside the model that 
 test('the record holds no text of the conversation, so it can be shared as it is', async () => {
   const record = await runSuite({ ...BASE, session: fakeSession() });
   const shared = JSON.stringify(record);
-  for (const words of ['Kenyan shillings', 'Answers stream', '120 US dollars', 'Summarise']) {
+  for (const words of ['Kenyan shillings', 'Answers stream', '120 US dollars', 'Summarise', 'kesPerUnit']) {
     assert.ok(!shared.includes(words), `the record holds "${words}"`);
   }
   assert.deepEqual(Object.keys(record).sort(), ['account', 'asked', 'checks', 'day', 'host', 'model', 'sdk', 'suite']);
@@ -70,7 +74,7 @@ test('a check that throws is the lab\'s fault: it is marked and the run goes on'
   ]);
 });
 
-test('each of the 4 chats of a run asks for 2,048 tokens at most, so a small credit can pay for it', async () => {
+test('each of the 6 chats of a run asks for 2,048 tokens at most, so a small credit can pay for it', async () => {
   const sent: unknown[] = [];
   const inner = fakeSession();
   const session: ProviderSession = {
@@ -82,7 +86,14 @@ test('each of the 4 chats of a run asks for 2,048 tokens at most, so a small cre
     },
   };
   await runSuite({ ...BASE, session });
-  assert.deepEqual(sent, [{ maxTokens: 2048 }, { maxTokens: 2048 }, { maxTokens: 2048 }, { maxTokens: 2048 }]);
+  assert.deepEqual(sent, [
+    { maxTokens: 2048 },
+    { maxTokens: 2048 },
+    { toolChoice: { name: 'lookup_order' }, maxTokens: 2048 },
+    { maxTokens: 2048 },
+    { maxTokens: 2048 },
+    { responseFormat: { type: 'json', name: 'rate', strict: true, schema: RATE_SCHEMA }, maxTokens: 2048 },
+  ]);
 });
 
 test('the SDK version in the record is the one the lab installs', async () => {

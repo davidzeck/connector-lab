@@ -6,17 +6,19 @@
 import type { ProviderSession, ToolSource } from '@tensorpass/aiconnect';
 import { CappedSession } from './answerCap.ts';
 import { callsTool } from './checks/callsTool.ts';
+import { jsonAnswer } from './checks/jsonAnswer.ts';
 import { streams } from './checks/streams.ts';
+import { toolChoice } from './checks/toolChoice.ts';
 import { toolLoop } from './checks/toolLoop.ts';
 import { RecordingSession } from './recorder.ts';
 import type { Check, Verdict } from './types.ts';
 
 // Raised when a check changes what it asks or how it grades, so records of different suites are not compared.
-export const SUITE_VERSION = 2;
+export const SUITE_VERSION = 3;
 // The AI Connect release the lab runs on, which run.test.ts holds to the version in package.json.
 export const SDK_VERSION = '0.1.30';
 
-export const CHECKS: Check[] = [streams, callsTool, toolLoop];
+export const CHECKS: Check[] = [streams, callsTool, toolChoice, toolLoop, jsonAnswer];
 
 export interface CheckResult extends Verdict {
   id: string;

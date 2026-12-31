@@ -2,7 +2,7 @@
   "name": "connector-lab",
   "version": "0.1.0",
   "private": true,
-  "description": "Runs one suite of checks on a visitor's own AI account through AI Connect: does the answer stream, does the model call a tool with the right arguments, and does it answer from the tool's result.",
+  "description": "Runs one suite of checks on a visitor's own AI account through AI Connect: does the answer stream, does the model call a tool with the right arguments, does it call the tool the request names, does it answer from the tool's result, and does it answer in strict JSON.",
   "license": "Apache-2.0",
   "type": "module",
   "engines": {

@@ -96,8 +96,8 @@ export default function Lab() {
         <h1>Connector Lab</h1>
         <p>
           Connect your own AI account, then run a few short checks on it: does it stream, call a tool with the right
-          arguments, and answer from the tool&apos;s result? Each check asks a question whose right answer the lab
-          already knows.
+          arguments, call the tool it is told to, answer from the tool&apos;s result, and answer in strict JSON? Each
+          check asks a question whose right answer the lab already knows.
         </p>
         <p className="note">
           The checks run on your account and count against its limits. Your questions and answers pass only between
