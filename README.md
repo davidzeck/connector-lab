@@ -39,11 +39,12 @@ and for the model's longest answer when none is set, so without a cap a small cr
 
 | Day | Connection | Asked for | Answered by | Streams | Calls a tool | Tool loop |
 | --- | --- | --- | --- | --- | --- | --- |
-| 31 Dec 2026 | AI Wallet (Chrome extension), ChatGPT | not recorded | `gpt-6-luna` | ✔ 12.7 s to first piece | ✔ 1.8 s | ✔ 3.2 s |
+| 31 Dec 2026 | AI Wallet (Chrome extension), ChatGPT | `gpt-6-luna` | `gpt-6-luna` | ✔ 2.4 s to first piece | ✔ 1.4 s | ✔ 3.9 s |
 | 31 Dec 2026 | OpenRouter, signed in on the page | `openrouter/free` | `particle-1:free`, `nemotron-3.5-lightning:free` | ✔ 1.6 s to first piece | ✔ 8.3 s | ✔ 7.4 s |
 
-Both runs used suite 1 and AI Connect 0.1.22, before the lab moved to 0.1.30. Suite 1 did not record the model the
-connection asked for; the OpenRouter run asked for `openrouter/free` through the page's address.
+The ChatGPT run used suite 2 and AI Connect 0.1.30, on the live page. The OpenRouter run used suite 1 and AI Connect
+0.1.22, before the lab moved to 0.1.30; suite 1 did not record the model the connection asked for, which the page's
+address set to `openrouter/free`.
 
 What the runs showed along the way:
 
@@ -77,27 +78,27 @@ the visitor's browser
 
 ## The record of a run
 
-The OpenRouter run above, as the page gave it:
+The ChatGPT run above, as the page gave it:
 
 ```json
 {
-  "suite": 1,
-  "sdk": "0.1.22",
-  "host": "openrouter",
+  "suite": 2,
+  "sdk": "0.1.30",
+  "host": "extension",
   "day": "2026-12-31",
-  "account": "OpenRouter",
-  "model": "Auto",
+  "account": "ChatGPT",
+  "asked": "gpt-6-luna",
+  "model": "gpt-6-luna",
   "checks": [
-    { "id": "streams", "status": "pass", "ms": 1598, "account": "OpenRouter", "model": "particle-ai/particle-1:free" },
-    { "id": "calls-tool", "status": "pass", "ms": 8303, "account": "OpenRouter",
-      "model": "nvidia/nemotron-3.5-lightning:free" },
-    { "id": "tool-loop", "status": "pass", "ms": 7412, "account": "OpenRouter", "model": "particle-ai/particle-1:free" }
+    { "id": "streams", "status": "pass", "ms": 2447, "account": "ChatGPT", "model": "gpt-6-luna" },
+    { "id": "calls-tool", "status": "pass", "ms": 1419, "account": "ChatGPT", "model": "gpt-6-luna" },
+    { "id": "tool-loop", "status": "pass", "ms": 3875, "account": "ChatGPT", "model": "gpt-6-luna" }
   ]
 }
 ```
 
-`model` names the model that answered every check, or `Auto` when it changed between checks. Suite 2 adds `asked`, the
-model the connection asked for, such as `openrouter/free`. A test holds the record to its list of fields and checks
+`asked` is the model the connection asked for, and `model` the model that answered every check, or `Auto` when it
+changed between checks, as it does on OpenRouter's free router. A test holds the record to its list of fields and checks
 that no text of the conversation reaches it.
 
 ## Run it
