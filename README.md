@@ -40,17 +40,17 @@ and for the model's longest answer when none is set, so without a cap a small cr
 | Day | Connection | Asked for | Answered by | Streams | Calls a tool | Tool loop |
 | --- | --- | --- | --- | --- | --- | --- |
 | 31 Dec 2026 | AI Wallet (Chrome extension), ChatGPT | `gpt-6-luna` | `gpt-6-luna` | ✔ 2.4 s to first piece | ✔ 1.4 s | ✔ 3.9 s |
-| 31 Dec 2026 | OpenRouter, signed in on the page | `openrouter/free` | `particle-1:free`, `nemotron-3.5-lightning:free` | ✔ 1.6 s to first piece | ✔ 8.3 s | ✔ 7.4 s |
+| 31 Dec 2026 | OpenRouter, signed in on the page | `openrouter/free` | `lfm-3-1.7b:free`, `nemotron-3.5-super-vl:free`, `intellect-4:free` | ✔ 7.6 s to first piece | ✔ 2.2 s | ✔ 7.6 s |
 
-The ChatGPT run used suite 2 and AI Connect 0.1.30, on the live page. The OpenRouter run used suite 1 and AI Connect
-0.1.22, before the lab moved to 0.1.30; suite 1 did not record the model the connection asked for, which the page's
-address set to `openrouter/free`.
+Both runs used suite 2 and AI Connect 0.1.30, on the live page.
 
 What the runs showed along the way:
 
 - An OpenRouter account with no credit is refused on every question with the SDK's default model, `openrouter/auto`.
   OpenRouter's free models answer it: open the lab with `?openrouter=openrouter/free`, or with any model id, such as
   `?openrouter=z-ai/glm-5.3:free`.
+- `openrouter/free` picks a model for each question: the run above went to three different models, and an earlier run
+  that day to two others. To test one model, name it in the address.
 - ChatGPT connects through AI Wallet only once "Enable device code sign-in" is on in ChatGPT's Security settings
   ([tensorpass/aiconnect#660](https://github.com/tensorpass/aiconnect/issues/660)).
 
@@ -78,27 +78,29 @@ the visitor's browser
 
 ## The record of a run
 
-The ChatGPT run above, as the page gave it:
+The OpenRouter run above, as the page gave it:
 
 ```json
 {
   "suite": 2,
   "sdk": "0.1.30",
-  "host": "extension",
+  "host": "openrouter",
   "day": "2026-12-31",
-  "account": "ChatGPT",
-  "asked": "gpt-6-luna",
-  "model": "gpt-6-luna",
+  "account": "OpenRouter",
+  "asked": "openrouter/free",
+  "model": "Auto",
   "checks": [
-    { "id": "streams", "status": "pass", "ms": 2447, "account": "ChatGPT", "model": "gpt-6-luna" },
-    { "id": "calls-tool", "status": "pass", "ms": 1419, "account": "ChatGPT", "model": "gpt-6-luna" },
-    { "id": "tool-loop", "status": "pass", "ms": 3875, "account": "ChatGPT", "model": "gpt-6-luna" }
+    { "id": "streams", "status": "pass", "ms": 7628, "account": "OpenRouter", "model": "liquid/lfm-3-1.7b:free" },
+    { "id": "calls-tool", "status": "pass", "ms": 2214, "account": "OpenRouter",
+      "model": "nvidia/nemotron-3.5-super-vl:free" },
+    { "id": "tool-loop", "status": "pass", "ms": 7615, "account": "OpenRouter",
+      "model": "prime-intellect/intellect-4:free" }
   ]
 }
 ```
 
 `asked` is the model the connection asked for, and `model` the model that answered every check, or `Auto` when it
-changed between checks, as it does on OpenRouter's free router. A test holds the record to its list of fields and checks
+changed between checks, as it did here. A test holds the record to its list of fields and checks
 that no text of the conversation reaches it.
 
 ## Run it
